@@ -1,0 +1,18 @@
+FROM node:20-alpine
+
+WORKDIR /app
+
+# Copiar package.json
+COPY package*.json ./
+
+# Instalar dependencias
+RUN npm install
+
+# Copiar codigo fonte
+COPY . .
+
+# Expor porta
+EXPOSE 5173
+
+# Comando para desenvolvimento
+CMD ["npm", "run", "dev", "--", "--host"]

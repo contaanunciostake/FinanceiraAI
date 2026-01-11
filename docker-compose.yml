@@ -1,0 +1,67 @@
+version: '3.8'
+
+services:
+  # Backend Flask API
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: financeiraai-api
+    restart: unless-stopped
+    ports:
+      - "5000:5000"
+    environment:
+      - FLASK_ENV=development
+      - DATABASE_URL=${DATABASE_URL}
+      - SECRET_KEY=${SECRET_KEY}
+      - JWT_SECRET_KEY=${JWT_SECRET_KEY}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      - MERCADOPAGO_ACCESS_TOKEN=${MERCADOPAGO_ACCESS_TOKEN}
+    volumes:
+      - ./backend:/app
+    depends_on:
+      - db
+    networks:
+      - financeiraai-network
+
+  # Frontend React (apenas desenvolvimento)
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.dev
+    container_name: financeiraai-frontend
+    restart: unless-stopped
+    ports:
+      - "5173:5173"
+    environment:
+      - VITE_API_URL=http://localhost:5000
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    depends_on:
+      - api
+    networks:
+      - financeiraai-network
+
+  # PostgreSQL local (apenas para desenvolvimento local se necessario)
+  db:
+    image: postgres:15-alpine
+    container_name: financeiraai-db
+    restart: unless-stopped
+    environment:
+      - POSTGRES_USER=financeiraai
+      - POSTGRES_PASSWORD=financeiraai123
+      - POSTGRES_DB=financeiraai
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - financeiraai-network
+
+networks:
+  financeiraai-network:
+    driver: bridge
+
+volumes:
+  postgres_data:
